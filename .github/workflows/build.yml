@@ -1,0 +1,74 @@
+name: Derle ve test et
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  derle:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Derle
+        shell: cmd
+        run: tools\build.cmd
+
+      - name: Kural, akış ve çeviri testleri
+        shell: cmd
+        run: build\Testler.exe .
+
+      - name: Gerçek Windows'ta kısa deneme (hiçbir şeyi değiştirmez)
+        shell: pwsh
+        run: |
+          $p = Start-Process build\Lehim.exe -ArgumentList '--sinama', "$PWD\build\sinama.txt" -Wait -PassThru
+          Get-Content build\sinama.txt
+          exit $p.ExitCode
+
+      - name: Etiket ile sürüm numarası aynı mı
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $dosya = (Get-Item build\Lehim.exe).VersionInfo.FileVersion -replace '\.0$', ''
+          $etiket = $env:GITHUB_REF_NAME.TrimStart('v')
+          if ($dosya -ne $etiket) { throw "Etiket $etiket, program $dosya. src/Program.cs içindeki sürümü güncelleyin." }
+
+      - name: Paketle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory paket | Out-Null
+          Copy-Item build\Lehim.exe, LICENSE paket
+          Copy-Item assets\fonts\OFL.txt 'paket\Barlow OFL.txt'
+          Compress-Archive paket\* Lehim.zip
+          "$((Get-FileHash Lehim.zip -Algorithm SHA256).Hash.ToLower())  Lehim.zip" | Out-File SHA256.txt -Encoding ascii
+          Get-Content SHA256.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Lehim
+          path: |
+            Lehim.zip
+            SHA256.txt
+
+  yayimla:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: derle
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: Lehim
+      - name: Sürümü yayımla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf 'SHA-256\n\n```\n%s\n```\n' "$(tr -d '\r' < SHA256.txt)" > notlar.md
+          gh release create "$GITHUB_REF_NAME" Lehim.zip SHA256.txt --repo "$GITHUB_REPOSITORY" --title "Lehim ${GITHUB_REF_NAME#v}" --notes-file notlar.md --generate-notes

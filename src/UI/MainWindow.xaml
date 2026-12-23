@@ -1,0 +1,109 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="{StaticResource Zemin}">
+  <Grid x:Name="Kabuk">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="204"/><ColumnDefinition/></Grid.ColumnDefinitions>
+
+    <Grid x:Name="Ray" Background="{StaticResource Ray}">
+      <Grid.RowDefinitions><RowDefinition Height="86"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <StackPanel Orientation="Horizontal" Margin="16,30,0,0" VerticalAlignment="Top">
+        <Canvas Width="26" Height="26" Margin="0,3,10,0">
+          <Rectangle Width="26" Height="26" RadiusX="5" RadiusY="5" Fill="{StaticResource Maske}"/>
+          <Path Data="M7,5 L7,19 L19,19" Stroke="{StaticResource Altin}" StrokeThickness="3.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+          <Ellipse Canvas.Left="15.2" Canvas.Top="15.2" Width="7.6" Height="7.6" Fill="{StaticResource Altin}"/>
+          <Ellipse Canvas.Left="17.4" Canvas.Top="17.4" Width="3.2" Height="3.2" Fill="{StaticResource Maske}"/>
+        </Canvas>
+        <TextBlock Text="Lehim" Style="{StaticResource Metin}" FontSize="23" LineHeight="30" FontWeight="SemiBold"/>
+      </StackPanel>
+      <Grid Grid.Row="1">
+        <Rectangle x:Name="Isaret" Width="5" Height="22" RadiusX="2" RadiusY="2" Fill="{StaticResource Maske}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,10,0,0"><Rectangle.RenderTransform><TranslateTransform/></Rectangle.RenderTransform></Rectangle>
+        <StackPanel x:Name="Menu">
+          <RadioButton x:Name="mGenel" Style="{StaticResource Menu}" Content="[[Genel bakış]]" Tag="M2,3 H20 V17 H2 Z M6,7 H12 V13 H6 Z M15,7 H17 M15,10 H17 M15,13 H17" IsChecked="True"/>
+          <RadioButton x:Name="mDonanim" Style="{StaticResource Menu}" Content="[[Donanım]]" Tag="M5,5 H15 V15 H5 Z M8,5 V2 M12,5 V2 M8,18 V15 M12,18 V15 M5,8 H2 M5,12 H2 M18,8 H15 M18,12 H15"/>
+          <RadioButton x:Name="mGuncel" Style="{StaticResource Menu}" Content="[[Sürücüler]]" Tag="M10,2 V13 M5.5,8.8 L10,13.3 L14.5,8.8 M2,14 V18 H18 V14"/>
+          <RadioButton x:Name="mYedek" Style="{StaticResource Menu}" Content="[[Yedek]]" Tag="M3,2 H14 L18,6 V18 H3 Z M7,2 V7 H13 V2 M6,18 V11 H15 V18"/>
+          <RadioButton x:Name="mGecmis" Style="{StaticResource Menu}" Content="[[Geçmiş]]" Tag="M10,2 A8,8 0 1 1 9.99,2 M10,6 V10.5 L13,12.5"/>
+          <RadioButton x:Name="mAyar" Style="{StaticResource Menu}" Content="[[Ayarlar]]" Tag="M2,5 H9 M14,5 H18 M9,5 A2.5,2.5 0 1 0 14,5 A2.5,2.5 0 1 0 9,5 M2,15 H5 M10,15 H18 M5,15 A2.5,2.5 0 1 0 10,15 A2.5,2.5 0 1 0 5,15"/>
+        </StackPanel>
+      </Grid>
+      <StackPanel Grid.Row="2" Margin="17,0,12,20">
+        <TextBlock x:Name="PcAdi" Style="{StaticResource Metin}" FontSize="13.5" LineHeight="18" FontWeight="Medium"/>
+        <TextBlock x:Name="PcOs" Style="{StaticResource Soluk}" FontSize="12.5" LineHeight="17"/>
+      </StackPanel>
+    </Grid>
+
+    <Grid Grid.Column="1" x:Name="Sayfalar" Margin="38,34,0,0">
+
+      <Grid x:Name="sGenel">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+        <Grid Margin="0,0,38,20">
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <StackPanel>
+            <TextBlock x:Name="Durum" Style="{StaticResource Baslik}"/>
+            <TextBlock x:Name="DurumAlt" Style="{StaticResource Soluk}" Margin="0,3,24,0"/>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,8,0,0">
+            <Button x:Name="bIkinci" Style="{StaticResource Ikinci}" Margin="0,0,10,0" Visibility="Collapsed"/>
+            <Button x:Name="bAna" Style="{StaticResource Birincil}"/>
+          </StackPanel>
+        </Grid>
+        <Viewbox x:Name="KartYeri" Grid.Row="1" Stretch="Uniform" HorizontalAlignment="Left" Margin="0,0,38,0"/>
+        <Grid Grid.Row="2" Margin="0,18,0,0">
+          <ScrollViewer FocusVisualStyle="{x:Null}" x:Name="gListe" VerticalScrollBarVisibility="Visible" Margin="-4,0,0,0" Padding="0,0,24,20"><StackPanel x:Name="Liste" Margin="4,0,4,0"/></ScrollViewer>
+          <ScrollViewer FocusVisualStyle="{x:Null}" x:Name="gAdim" VerticalScrollBarVisibility="Visible" Margin="-4,0,0,0" Padding="0,0,24,20" Visibility="Collapsed"><StackPanel x:Name="Adimlar" Margin="4,0,4,0"/></ScrollViewer>
+        </Grid>
+      </Grid>
+
+      <Grid x:Name="sDonanim" Visibility="Collapsed">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+        <Grid Margin="0,0,38,16">
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <StackPanel><TextBlock Text="[[Donanım]]" Style="{StaticResource Baslik}"/><TextBlock x:Name="DonanimOzet" Style="{StaticResource Soluk}" Margin="0,3,0,0"/></StackPanel>
+          <Button x:Name="bRapor" Grid.Column="1" Style="{StaticResource Ikinci}" Content="[[Listeyi kaydet]]" VerticalAlignment="Top" Margin="0,8,0,0"/>
+        </Grid>
+        <Grid Grid.Row="1" Margin="0,0,38,10">
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="250"/></Grid.ColumnDefinitions>
+          <WrapPanel x:Name="Cipler" VerticalAlignment="Center"/>
+          <TextBox x:Name="Ara" Grid.Column="1" Style="{StaticResource Arama}" Tag="[[Aygıt ya da kimlik ara]]" VerticalAlignment="Top"/>
+          <Button x:Name="bTemizle" Grid.Column="1" Style="{StaticResource PencereDugmesi}" Width="32" Height="32" Margin="0,2,3,0" Tag="M0,0 L8,8 M8,0 L0,8" ToolTip="[[Aramayı temizle]]" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed" Cursor="Hand"/>
+        </Grid>
+        <ScrollViewer FocusVisualStyle="{x:Null}" x:Name="gAygit" Grid.Row="2" VerticalScrollBarVisibility="Visible" Margin="-4,0,0,0" Padding="0,0,24,24"><StackPanel x:Name="Aygitlar" Margin="4,0,4,0"/></ScrollViewer>
+      </Grid>
+
+      <Grid x:Name="sGuncel" Visibility="Collapsed">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+        <Grid Margin="0,0,38,16">
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <StackPanel><TextBlock Text="[[Sürücüler]]" Style="{StaticResource Baslik}"/><TextBlock x:Name="GuncelOzet" Style="{StaticResource Soluk}" Margin="0,3,24,0"/></StackPanel>
+          <Button x:Name="bKur" Grid.Column="1" Style="{StaticResource Birincil}" Content="[[Seçilenleri kur]]" VerticalAlignment="Top" Margin="0,8,0,0"/>
+        </Grid>
+        <ScrollViewer FocusVisualStyle="{x:Null}" Grid.Row="1" VerticalScrollBarVisibility="Visible" Margin="-4,0,0,0" Padding="0,0,24,24"><StackPanel x:Name="Adaylar" Margin="4,0,4,0"/></ScrollViewer>
+      </Grid>
+
+      <ScrollViewer FocusVisualStyle="{x:Null}" x:Name="sYedek" Visibility="Collapsed" VerticalScrollBarVisibility="Visible" Margin="-4,0,0,0" Padding="0,0,24,24"><StackPanel x:Name="YedekIcerik" Margin="4,0,4,0"/></ScrollViewer>
+
+      <Grid x:Name="sGecmis" Visibility="Collapsed">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+        <Grid Margin="0,0,38,16">
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <StackPanel><TextBlock Text="[[Geçmiş]]" Style="{StaticResource Baslik}"/><TextBlock Text="[[Bu programın bilgisayarda yaptığı her değişiklik.]]" Style="{StaticResource Soluk}" Margin="0,3,0,0"/></StackPanel>
+          <Button x:Name="bGunluk" Grid.Column="1" Style="{StaticResource Ikinci}" Content="[[Ayrıntılı günlüğü aç]]" VerticalAlignment="Top" Margin="0,8,0,0"/>
+        </Grid>
+        <ScrollViewer FocusVisualStyle="{x:Null}" Grid.Row="1" VerticalScrollBarVisibility="Visible" Margin="-4,0,0,0" Padding="0,0,24,24"><StackPanel x:Name="GecmisIcerik" Margin="4,0,4,0"/></ScrollViewer>
+      </Grid>
+
+      <ScrollViewer FocusVisualStyle="{x:Null}" x:Name="sAyar" Visibility="Collapsed" VerticalScrollBarVisibility="Visible" Margin="-4,0,0,0" Padding="0,0,24,24"><StackPanel x:Name="AyarIcerik" Margin="4,0,4,0"/></ScrollViewer>
+    </Grid>
+  </Grid>
+
+  <Grid x:Name="Karsilama" Visibility="Collapsed" Background="{StaticResource Zemin}"/>
+
+  <Border x:Name="Serit" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="204,0,0,24" CornerRadius="8" Background="{StaticResource Murekkep}" Padding="18,12" Visibility="Collapsed" MaxWidth="620">
+    <Border.RenderTransform><TranslateTransform/></Border.RenderTransform>
+    <TextBlock x:Name="SeritMetin" Style="{StaticResource Metin}" Foreground="White"/>
+  </Border>
+
+  <StackPanel x:Name="Dugmeler" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+    <Button x:Name="bKucult" Style="{StaticResource PencereDugmesi}" Tag="M0,5 H10" ToolTip="[[Küçült]]"/>
+    <Button x:Name="bBuyut" Style="{StaticResource PencereDugmesi}" Tag="M0,0 H10 V10 H0 Z" ToolTip="[[Büyüt]]"/>
+    <Button x:Name="bKapat" Style="{StaticResource PencereDugmesi}" Tag="M0,0 L10,10 M10,0 L0,10" ToolTip="[[Kapat]]"/>
+  </StackPanel>
+</Grid>

@@ -1,0 +1,17 @@
+name: Sorun bildir / Report a problem
+description: Bir şey beklediğiniz gibi çalışmadıysa / When something did not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: ne-oldu
+    attributes:
+      label: Ne oldu? / What happened?
+      description: Ne yaptınız, ne bekliyordunuz, ne oldu? / What did you do, what did you expect, what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: rapor
+    attributes:
+      label: Sorun raporu / Problem report
+      description: Ayarlar sayfasındaki "Sorun raporunu kopyala" düğmesiyle alınır. Göndermeden önce göz atın. / Use "Copy problem report" on the Settings page, and look it over before sending.
+      render: text

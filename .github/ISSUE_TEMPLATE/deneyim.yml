@@ -1,0 +1,16 @@
+name: Denedim, sonucu bu / I tried it
+description: Hangi bilgisayarda çalıştığını bilmek projeye çok yardımcı olur / Knowing where it works helps the project a lot
+labels: [deneyim]
+body:
+  - type: input
+    id: pc
+    attributes:
+      label: Bilgisayar ve Windows sürümü / Computer and Windows version
+    validations:
+      required: true
+  - type: textarea
+    id: sonuc
+    attributes:
+      label: Neler kuruldu, sonuç ne oldu? / What was installed and how did it go?
+    validations:
+      required: true
