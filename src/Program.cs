@@ -11,8 +11,8 @@ using System.Windows;
 [assembly: AssemblyTitle("Lehim")]
 [assembly: AssemblyDescription("Driver and hardware care for Windows")]
 [assembly: AssemblyProduct("Lehim")]
-[assembly: AssemblyVersion("1.1.2.0")]
-[assembly: AssemblyFileVersion("1.1.2.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.7.2", FrameworkDisplayName = ".NET Framework 4.7.2")]
 
 namespace Lehim
@@ -81,6 +81,8 @@ namespace Lehim
                 return fonts + " embedded font families";
             });
             step("devices", delegate { Inventory v = p.ReadInventory(true); return v.Devices.Count + " devices, " + v.Os; });
+            step("monitors", delegate { return p.ReadMonitors(false).Count + " active"; });
+            step("installed apps", delegate { return Vendors.Load().Count + " catalog entries, " + p.ReadStartMenu().Count + " start menu apps"; });
             // Derleme sunucularında Windows Update hizmeti çoğu zaman kapalıdır; sonucu yazılır ama denemeyi düşürmez.
             try { log.Add("OK   windows update: " + p.WindowsUpdateVersion()); } catch (Exception x) { log.Add("INFO windows update: " + x.Message); }
             step("signature check", delegate { if (WindowsPlatform.SignedBy(Setup.ThisExe, "NVIDIA Corporation")) throw new InvalidOperationException("unsigned file accepted"); return "unsigned file rejected"; });

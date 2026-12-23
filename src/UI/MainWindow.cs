@@ -66,7 +66,7 @@ namespace Lehim
             StateChanged += delegate { _root.Margin = new Thickness(WindowState == WindowState.Maximized ? 7 : 0); };
 
             Menu("mGenel", "sGenel", 0); Menu("mDonanim", "sDonanim", 1); Menu("mGuncel", "sGuncel", 2);
-            Menu("mYedek", "sYedek", 3); Menu("mGecmis", "sGecmis", 4); Menu("mAyar", "sAyar", 5);
+            Menu("mYazilim", "sYazilim", 3); Menu("mYedek", "sYedek", 4); Menu("mGecmis", "sGecmis", 5); Menu("mAyar", "sAyar", 6);
             _board.Chosen += delegate(string key) { _filter = key; F<RadioButton>("mDonanim").IsChecked = true; };
             F<Button>("bAna").Click += delegate { _main(); };
             F<Button>("bIkinci").Click += delegate { _second(); };
@@ -118,6 +118,7 @@ namespace Lehim
             F<TextBox>("Ara").Clear(); // arama yalnızca o ziyaret için geçerlidir
             if (page == "sDonanim") ShowDevices(true);
             else if (page == "sGuncel") ShowCandidates();
+            else if (page == "sYazilim") ShowSoftware();
             else if (page == "sYedek") ShowBackup();
             else if (page == "sGecmis") ShowHistory();
             else if (page == "sAyar") ShowSettings();
@@ -155,6 +156,7 @@ namespace Lehim
                 Anim.FadeIn(F<TextBlock>("PcAdi"), 300, 0, 0); Anim.FadeIn(F<TextBlock>("PcOs"), 300, 80, 0);
                 _board.SetModules(_e.Inventory.MemoryModules);
                 LightBoard(150);
+                if (_page == "sYazilim") ShowSoftware();
                 _mode = Mode.Searching;
                 Head(L.F("{0} aygıt okundu, sürücüler aranıyor", _e.Inventory.Devices.Count), L.T("Microsoft ve NVIDIA'nın resmi kataloglarına soruluyor. İlk arama birkaç dakika sürebilir."));
                 await Task.Run(() => { _e.SearchDrivers(); ToolUpdate.Check(_e.Store); });
@@ -586,6 +588,54 @@ namespace Lehim
             return Lined(g);
         }
 
+        // ------------------------------------------------------------ üretici yazılımları
+
+        int _softwareRun;
+        async void ShowSoftware()
+        {
+            StackPanel p = F<StackPanel>("YazilimIcerik"); p.Children.Clear(); int run = ++_softwareRun;
+            p.Children.Add(Txt(L.T("Üretici yazılımları"), "Baslik"));
+            p.Children.Add(Para(L.T("Bilgisayarınızın ve monitörünüzün markasına ait resmi programlar. Lehim bunları kendisi kurmaz, Microsoft Store'u ya da üreticinin sayfasını açar."), "Soluk", 3, 20));
+            Inventory v = _e.Inventory;
+            if (v == null) { p.Children.Add(Txt(L.T("Tarama bitince burada listelenecek."), "Soluk")); return; }
+            TextBlock wait = Txt(L.T("Monitörler ve kurulu programlar okunuyor."), "Soluk"); p.Children.Add(wait);
+            List<MonitorInfo> monitors = new List<MonitorInfo>(); Dictionary<string, string> menu = new Dictionary<string, string>(); List<VendorApp> all = new List<VendorApp>();
+            try { await Task.Run(() => { all = Vendors.Load(); monitors = _e.Platform.ReadMonitors(v.IsLaptop); menu = _e.Platform.ReadStartMenu(); }); }
+            catch (Exception x) { _e.Store.Log("Üretici yazılımları: " + x); }
+            if (run != _softwareRun || _page != "sYazilim") return; // bu arada başka sayfaya geçildi
+            p.Children.Remove(wait); int first = p.Children.Count;
+
+            Section(p, v.Title, 0);
+            foreach (VendorApp a in Vendors.ForPc(all, v)) AppRow(p, a, menu);
+            Row(p, "CizgiKoyu", L.T("Bilgisayarın destek sayfası"), L.T("BIOS güncellemeleri ve modelinize özel sürücüler."), null, Btn(L.T("Sayfayı aç"), "Ikinci", () => Setup.Open(Setup.SupportUrl(v))));
+
+            foreach (MonitorInfo m in monitors.OrderBy(x => x.Internal ? 0 : 1))
+            {
+                Section(p, m.Title, 0);
+                if (m.Hz > 1)
+                {
+                    string mode = m.Width + " × " + m.Height + ", " + m.Hz + " Hz";
+                    if (m.CanGoFaster) Row(p, "Altin", L.F("{0} Hz'e kadar çıkabiliyor", m.MaxHz), L.F("Şu an {0}. Pil tasarrufu için bilerek düşürülmüş de olabilir.", mode), null, Btn(L.T("Ekran ayarlarını aç"), "Ikinci", () => Setup.Open("ms-settings:display-advanced")));
+                    else Row(p, "Tamam", mode, L.T("Bu çözünürlükteki en yüksek yenileme hızında."), null, null);
+                }
+                List<VendorApp> apps = Vendors.ForMonitor(all, m);
+                foreach (VendorApp a in apps) AppRow(p, a, menu);
+                if (!m.Internal && apps.Count == 0) Row(p, "CizgiKoyu", L.T("Bilinen bir programı yok"), L.T("Bu marka için resmi kaynağı doğrulanmış bir program listemizde yok."), null, null);
+            }
+
+            List<VendorApp> gpu = Vendors.ForGpu(all, v);
+            if (gpu.Count > 0) { Section(p, L.T("Ekran kartı"), 0); foreach (VendorApp a in gpu) AppRow(p, a, menu); }
+            if (monitors.Any(x => !x.Internal)) p.Children.Add(Para(L.T("Monitörün donanım yazılımı güncellenirken monitörü kapatmayın, kablosunu çıkarmayın."), "Soluk", 18, 0));
+            for (int i = first; i < p.Children.Count; i++) Anim.FadeIn(p.Children[i], 240, Math.Min(i - first, 10) * 35, 6);
+        }
+        void AppRow(Panel p, VendorApp a, Dictionary<string, string> menu)
+        {
+            string installed = a.Installed(menu);
+            Button b = installed.Length > 0 ? Btn(L.T("Programı aç"), "Ikinci", () => Setup.Open("shell:AppsFolder\\" + installed))
+                : Btn(a.InStore ? L.T("Store'da aç") : L.T("Resmi sayfayı aç"), "Ikinci", () => Setup.Open(a.Target));
+            Row(p, installed.Length > 0 ? "Tamam" : "CizgiKoyu", a.name, L.T(a.text), installed.Length > 0 ? L.T("Kurulu") : null, b);
+        }
+
         // ------------------------------------------------------------ yedek sayfası
 
         static TextBlock Para(string s, string style, double top, double bottom)
@@ -742,14 +792,6 @@ namespace Lehim
                 rb.Margin = new Thickness(18, 0, 0, 0); rb.Checked += delegate { ChangeLanguage(c); }; lp.Children.Add(rb);
             }
             Grid.SetColumn(lp, 1); lg.Children.Add(lp); p.Children.Add(Lined(lg));
-
-            p.Children.Add(Para(L.T("Üreticilerin kendi sayfaları"), "AltBaslik", 28, 4));
-            p.Children.Add(Para(L.T("BIOS güncellemeleri ve bazı özel tuş yazılımları yalnızca buralarda bulunur."), "Soluk", 0, 12));
-            WrapPanel w = new WrapPanel();
-            if (_e.Inventory != null) Link(w, L.T("Bilgisayarın destek sayfası"), () => Setup.Open(Setup.SupportUrl(_e.Inventory)));
-            Link(w, L.T("Intel sürücü yardımcısı"), () => Setup.Open("https://www.intel.com/content/www/us/en/support/detect.html"));
-            Link(w, L.T("AMD sürücüleri"), () => Setup.Open("https://www.amd.com/en/support/download/drivers.html"));
-            p.Children.Add(w);
 
             p.Children.Add(Para(L.F("Lehim {0} hakkında", Setup.Version), "AltBaslik", 24, 4));
             p.Children.Add(Para(L.T("Ücretsizdir ve kaynak kodu herkese açıktır. Kullanabilir, değiştirebilir ve paylaşabilirsiniz, ama satamazsınız. Hiçbir garanti verilmez: sürücü değiştirmek her zaman küçük bir risk taşır."), "Soluk", 0, 6));

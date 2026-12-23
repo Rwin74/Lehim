@@ -19,6 +19,7 @@
           <RadioButton x:Name="mGenel" Style="{StaticResource Menu}" Content="[[Genel bakış]]" Tag="M2,3 H20 V17 H2 Z M6,7 H12 V13 H6 Z M15,7 H17 M15,10 H17 M15,13 H17" IsChecked="True"/>
           <RadioButton x:Name="mDonanim" Style="{StaticResource Menu}" Content="[[Donanım]]" Tag="M5,5 H15 V15 H5 Z M8,5 V2 M12,5 V2 M8,18 V15 M12,18 V15 M5,8 H2 M5,12 H2 M18,8 H15 M18,12 H15"/>
           <RadioButton x:Name="mGuncel" Style="{StaticResource Menu}" Content="[[Sürücüler]]" Tag="M10,2 V13 M5.5,8.8 L10,13.3 L14.5,8.8 M2,14 V18 H18 V14"/>
+          <RadioButton x:Name="mYazilim" Style="{StaticResource Menu}" Content="[[Üretici yazılımları]]" Tag="M2,2 H8.5 V8.5 H2 Z M11.5,2 H18 V8.5 H11.5 Z M2,11.5 H8.5 V18 H2 Z M11.5,14.8 H18 M14.8,11.5 V18"/>
           <RadioButton x:Name="mYedek" Style="{StaticResource Menu}" Content="[[Yedek]]" Tag="M3,2 H14 L18,6 V18 H3 Z M7,2 V7 H13 V2 M6,18 V11 H15 V18"/>
           <RadioButton x:Name="mGecmis" Style="{StaticResource Menu}" Content="[[Geçmiş]]" Tag="M10,2 A8,8 0 1 1 9.99,2 M10,6 V10.5 L13,12.5"/>
           <RadioButton x:Name="mAyar" Style="{StaticResource Menu}" Content="[[Ayarlar]]" Tag="M2,5 H9 M14,5 H18 M9,5 A2.5,2.5 0 1 0 14,5 A2.5,2.5 0 1 0 9,5 M2,15 H5 M10,15 H18 M5,15 A2.5,2.5 0 1 0 10,15 A2.5,2.5 0 1 0 5,15"/>
@@ -77,6 +78,8 @@
         </Grid>
         <ScrollViewer FocusVisualStyle="{x:Null}" Grid.Row="1" VerticalScrollBarVisibility="Visible" Margin="-4,0,0,0" Padding="0,0,24,24"><StackPanel x:Name="Adaylar" Margin="4,0,4,0"/></ScrollViewer>
       </Grid>
+
+      <ScrollViewer FocusVisualStyle="{x:Null}" x:Name="sYazilim" Visibility="Collapsed" VerticalScrollBarVisibility="Visible" Margin="-4,0,0,0" Padding="0,0,24,24"><StackPanel x:Name="YazilimIcerik" Margin="4,0,4,0"/></ScrollViewer>
 
       <ScrollViewer FocusVisualStyle="{x:Null}" x:Name="sYedek" Visibility="Collapsed" VerticalScrollBarVisibility="Visible" Margin="-4,0,0,0" Padding="0,0,24,24"><StackPanel x:Name="YedekIcerik" Margin="4,0,4,0"/></ScrollViewer>
 

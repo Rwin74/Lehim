@@ -29,6 +29,7 @@ Kod C# 5 ile yazılır, çünkü Windows'un içindeki derleyici bunu destekler. 
 | `src/Core` | Tarama, kurallar, kurulum, geri alma |
 | `src/UI` | WPF arayüzü |
 | `assets/lang` | Çeviriler |
+| `assets/vendors.json` | Üretici yazılımları listesi |
 | `tests` | Sahte bilgisayar ve testler |
 
 ## Dil eklemek
@@ -37,6 +38,18 @@ Kod C# 5 ile yazılır, çünkü Windows'un içindeki derleyici bunu destekler. 
 2. Sağ taraftaki metinleri çevirin. Soldaki Türkçe anahtarlara dokunmayın.
 3. `{0}` gibi yer tutucuları koruyun. `tekil|çoğul` biçiminde iki hal yazabilirsiniz.
 4. `build\Testler.exe .` eksik ya da bozuk çeviriyi gösterir.
+
+## Üretici yazılımı eklemek
+
+`assets/vendors.json` dosyasına bir satır ekleyin:
+
+- `scope`: `pc`, `monitor` ya da `gpu`.
+- `match`: bilgisayarda üreticinin Windows'a bildirdiği ad, monitörde üç harfli EDID kodu (LG için `GSM`), ekran kartında PCI üretici numarası.
+- `store` ya da `url`: Microsoft Store kimliği ya da üreticinin **kendi** sitesindeki adres. İndirme siteleri kabul edilmez.
+- `apps`: programın Başlat menüsündeki adı. Kurulu olup olmadığı buradan anlaşılır.
+- `text`: kısa Türkçe açıklama. Çevirisini `assets/lang` dosyalarına ekleyin.
+
+Yeni bir alan adı ekliyorsanız testteki resmi site listesine de yazın.
 
 ## Lisans
 
@@ -67,6 +80,18 @@ The code uses C# 5 because that is what the compiler inside Windows supports, so
 2. Translate the text on the right. Leave the Turkish keys on the left as they are.
 3. Keep placeholders such as `{0}`. You can write two forms as `singular|plural`.
 4. `build\Testler.exe .` lists missing or broken translations.
+
+## Adding a manufacturer app
+
+Add an entry to `assets/vendors.json`:
+
+- `scope`: `pc`, `monitor` or `gpu`.
+- `match`: for a PC, the maker name reported to Windows. For a monitor, the three-letter EDID code (`GSM` for LG). For a graphics card, the PCI vendor number.
+- `store` or `url`: the Microsoft Store ID or an address on the manufacturer's **own** site. Download sites are not accepted.
+- `apps`: the app's name in the Start menu, used to tell whether it is installed.
+- `text`: a short description in Turkish. Add its translation to the files in `assets/lang`.
+
+If you use a new domain, add it to the list of official sites in the tests.
 
 ## License
 

@@ -159,6 +159,16 @@ namespace Lehim
             return "https://www.google.com/search?q=" + Uri.EscapeDataString(L.F("{0} resmi sürücü indirme", inv.Title));
         }
 
-        public static void Open(string target) { Process.Start(new ProcessStartInfo(target) { UseShellExecute = true }); }
+        /// <summary>
+        /// Lehim yönetici yetkisiyle çalışır; tarayıcı, Store ya da başka bir program bu yetkiyi devralmasın diye
+        /// adresler doğrudan değil, kullanıcının kendi masaüstü üzerinden açılır.
+        /// </summary>
+        public static void Open(string target)
+        {
+            bool address = target.StartsWith("https://", StringComparison.Ordinal) || target.StartsWith("ms-", StringComparison.Ordinal) || target.StartsWith("shell:", StringComparison.Ordinal);
+            if (!address) { Process.Start(new ProcessStartInfo(target) { UseShellExecute = true }); return; }
+            if (target.IndexOf('"') >= 0) throw new ArgumentException("Geçersiz adres");
+            Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), "\"" + target + "\"") { UseShellExecute = false });
+        }
     }
 }

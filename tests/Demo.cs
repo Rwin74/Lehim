@@ -28,6 +28,10 @@ namespace Lehim
             p.Devices.Add(d("HID\\1", "HID Keyboard Device", "Keyboard", 0, "10.0.26100.1", "Microsoft", "keyboard.inf", old, "HID\\X"));
             p.Devices.Add(d("HID\\2", "HID-compliant mouse", "Mouse", 0, "10.0.26100.1", "Microsoft", "msmouse.inf", old, "HID\\Y"));
             p.Devices.Add(d("CAM\\1", "Integrated Camera", "Camera", 0, "10.0.26100.1", "Microsoft", "usbvideo.inf", old, "USB\\VID_13D3&PID_56A2"));
+            p.Maker = "LENOVO";
+            p.Monitors.Add(new MonitorInfo { Code = "BOE", Internal = true, Width = 1920, Height = 1080, Hz = 60, MaxHz = 144 });
+            p.Monitors.Add(new MonitorInfo { Code = "GSM", Name = "LG ULTRAGEAR", Width = 2560, Height = 1440, Hz = 144, MaxHz = 144 });
+            p.StartMenu["Lenovo Vantage"] = "demo!App";
             if (kind != "temiz")
             {
                 p.Devices.Add(d("PCI\\6", Categories.DescribeUnknown("", new[] { "PCI\\VEN_8086&DEV_51A3&CC_0C05" }), "", 28, "", "", "", null, "PCI\\VEN_8086&DEV_51A3|PCI\\VEN_8086&CC_0C05"));

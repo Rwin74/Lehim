@@ -281,6 +281,100 @@ namespace Lehim
 
         public void Wait(int ms) { Thread.Sleep(ms); }
 
+        // ---------------------------------------------------------------- monitörler ve kurulu programlar
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        struct DisplayDevice
+        {
+            public int Size; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string Name; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Text;
+            public int State; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Id; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Key;
+        }
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        struct DisplayMode
+        {
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string DeviceName; public ushort SpecVersion, DriverVersion, Size, DriverExtra; public uint Fields;
+            public int X, Y; public uint Orientation, FixedOutput; public short Color, Duplex, YResolution, TTOption, Collate;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string FormName; public ushort LogPixels;
+            public uint BitsPerPel, Width, Height, Flags, Frequency, IcmMethod, IcmIntent, MediaType, DitherType, Reserved1, Reserved2, PanningWidth, PanningHeight;
+        }
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool EnumDisplayDevicesW(string device, uint index, ref DisplayDevice d, uint flags);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool EnumDisplaySettingsW(string device, int mode, ref DisplayMode m);
+
+        static string Chars(ManagementBaseObject o, string p)
+        {
+            ushort[] a = o[p] as ushort[];
+            return a == null ? "" : new string(a.TakeWhile(c => c != 0).Select(c => (char)c).ToArray()).Trim();
+        }
+
+        public List<MonitorInfo> ReadMonitors(bool laptop)
+        {
+            List<MonitorInfo> list = new List<MonitorInfo>();
+            Part("monitör adları", delegate
+            {
+                foreach (ManagementObject o in Query(@"root\wmi", "SELECT InstanceName, ManufacturerName, UserFriendlyName FROM WmiMonitorID WHERE Active = TRUE"))
+                    list.Add(new MonitorInfo { InstanceId = MonitorInfo.FromWmi(Str(o, "InstanceName")), Code = Chars(o, "ManufacturerName").ToUpperInvariant(), Name = Chars(o, "UserFriendlyName") });
+            });
+            bool known = false;
+            Part("monitör bağlantıları", delegate
+            {
+                foreach (ManagementObject o in Query(@"root\wmi", "SELECT InstanceName, VideoOutputTechnology FROM WmiMonitorConnectionParams WHERE Active = TRUE"))
+                {
+                    string id = MonitorInfo.FromWmi(Str(o, "InstanceName")); long kind = Num(o, "VideoOutputTechnology"); known = true;
+                    foreach (MonitorInfo m in list) if (m.InstanceId.Equals(id, StringComparison.OrdinalIgnoreCase)) m.Internal = kind == 0x80000000 || kind == 11 || kind == 6 || kind == 13; // dahili, eDP, LVDS, gömülü UDI
+                }
+            });
+            if (!known && laptop && list.Count == 1) list[0].Internal = true;
+            Part("ekran modları", delegate
+            {
+                DisplayDevice card = new DisplayDevice(); card.Size = Marshal.SizeOf(typeof(DisplayDevice));
+                for (uint i = 0; EnumDisplayDevicesW(null, i, ref card, 0); i++)
+                {
+                    if ((card.State & 1) != 0)
+                    {
+                        DisplayMode now = new DisplayMode(); now.Size = (ushort)Marshal.SizeOf(typeof(DisplayMode));
+                        if (EnumDisplaySettingsW(card.Name, -1, ref now))
+                        {
+                            uint best = now.Frequency; DisplayMode m = new DisplayMode(); m.Size = now.Size;
+                            for (int k = 0; EnumDisplaySettingsW(card.Name, k, ref m); k++) if (m.Width == now.Width && m.Height == now.Height && m.Frequency > best) best = m.Frequency;
+                            DisplayDevice screen = new DisplayDevice(); screen.Size = card.Size;
+                            for (uint j = 0; EnumDisplayDevicesW(card.Name, j, ref screen, 1); j++)
+                            {
+                                string id = MonitorInfo.FromPath(screen.Id);
+                                MonitorInfo hit = list.FirstOrDefault(x => x.InstanceId.Equals(id, StringComparison.OrdinalIgnoreCase)) ?? (list.Count == 1 ? list[0] : null);
+                                if (hit != null) { hit.Width = (int)now.Width; hit.Height = (int)now.Height; hit.Hz = (int)now.Frequency; hit.MaxHz = (int)best; }
+                                screen.Size = card.Size;
+                            }
+                        }
+                    }
+                    card.Size = Marshal.SizeOf(typeof(DisplayDevice));
+                }
+            });
+            foreach (MonitorInfo m in list) Log("Monitör: " + m.Code + " " + m.Name + (m.Internal ? " (dahili)" : "") + " " + m.Width + "x" + m.Height + " " + m.Hz + "/" + m.MaxHz + " Hz");
+            return list;
+        }
+
+        public Dictionary<string, string> ReadStartMenu()
+        {
+            Dictionary<string, string> map = new Dictionary<string, string>();
+            // Kabuk nesneleri tek iş parçacıklı daire ister.
+            Thread t = new Thread(delegate()
+            {
+                Part("kurulu programlar", delegate
+                {
+                    object items = Com.Call(Com.Call(Com.Create("Shell.Application"), "NameSpace", "shell:AppsFolder"), "Items");
+                    int n = Convert.ToInt32(Com.Get(items, "Count"));
+                    for (int i = 0; i < n; i++)
+                    {
+                        object item = Com.Call(items, "Item", i);
+                        string name = Com.Try(item, "Name", ""), path = Com.Try(item, "Path", "");
+                        if (name.Length > 0 && path.Length > 0) map[name] = path;
+                    }
+                });
+            });
+            t.SetApartmentState(ApartmentState.STA); t.IsBackground = true; t.Start();
+            return t.Join(20000) ? map : new Dictionary<string, string>();
+        }
+
         // ---------------------------------------------------------------- Windows Update
 
         object _session;

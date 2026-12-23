@@ -1,5 +1,11 @@
 # Değişiklikler / Changelog
 
+## 1.2.0
+
+- Üretici yazılımları sayfası: bilgisayarın, monitörün ve ekran kartının markasını tanır, o markanın resmi programını gösterir, kurulu mu bakar. / Manufacturer apps page: recognizes the brand of the PC, monitor and graphics card, shows that brand's official app and whether it is installed.
+- Monitör desteklediği yenileme hızının altında çalışıyorsa haber verir. / Tells you when a monitor runs below the refresh rate it supports.
+- Bağlantılar artık yönetici yetkisi devredilmeden açılır. / Links now open without passing on administrator rights.
+
 ## 1.1.2
 
 Herkese açık ilk sürüm. / First public release.

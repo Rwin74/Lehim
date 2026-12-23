@@ -34,7 +34,7 @@ namespace Lehim
         public Inventory ReadInventory(bool full)
         {
             Thread.Sleep(Speed / 4);
-            Inventory v = new Inventory { PcMaker = "Demo", PcModel = "Laptop 15", Board = "Demo Board X1", Bios = "1.07", BiosDate = new DateTime(2025, 3, 4), Cpu = "Demo CPU 8-Core", Os = "Windows 11 25H2 (26200.1)", Build = 26200, IsLaptop = true, MemoryModules = 2, MemoryBytes = 17179869184 };
+            Inventory v = new Inventory { PcMaker = Maker, PcModel = Model, Board = "Demo Board X1", Bios = "1.07", BiosDate = new DateTime(2025, 3, 4), Cpu = "Demo CPU 8-Core", Os = "Windows 11 25H2 (26200.1)", Build = 26200, IsLaptop = true, MemoryModules = 2, MemoryBytes = 17179869184 };
             v.Memory.Add("8 GB 3200 MT/s"); v.Memory.Add("8 GB 3200 MT/s");
             v.Disks.Add(new DiskInfo { Name = "Demo NVMe 512 GB", Kind = "NVMe SSD", Size = 512110190592, Health = 0 });
             v.Devices.AddRange(Devices.Select(Copy)); return v;
@@ -70,6 +70,9 @@ namespace Lehim
         public InstallResult ReinstallDevice(string id) { Calls.Add("tanit " + id); if (CuredByReinstall.Contains(id)) Real(id).ProblemCode = 0; return InstallResult.Good(false); }
         public InstallResult EnableDevice(string id) { Real(id).ProblemCode = 0; return InstallResult.Good(false); }
         public void RescanDevices() { }
+        public List<MonitorInfo> Monitors = new List<MonitorInfo>(); public Dictionary<string, string> StartMenu = new Dictionary<string, string>(); public string Maker = "Demo", Model = "Laptop 15";
+        public List<MonitorInfo> ReadMonitors(bool laptop) { return Monitors; }
+        public Dictionary<string, string> ReadStartMenu() { Thread.Sleep(Speed / 2); return StartMenu; }
         public int ExportAll(string f) { Directory.CreateDirectory(f); File.WriteAllText(Path.Combine(f, "a.inf"), "x"); Thread.Sleep(Speed * 3); return 1; }
         public Dictionary<string, HashSet<string>> ReadBackup(string f) { return BackupMap; }
         public void Wait(int ms) { Thread.Sleep(Speed == 0 ? 0 : Math.Min(ms, Speed) / 4); }

@@ -48,6 +48,20 @@ All the rules live in one file: [`src/Core/Policy.cs`](src/Core/Policy.cs).
 
 The **Backup** page copies the manufacturers' drivers and Lehim itself to a USB drive. After reinstalling Windows, open `Lehim.exe` from the drive: missing drivers are restored without internet, and the rest is downloaded once you are connected.
 
+## Manufacturer apps
+
+Some things can only be done with the manufacturer's own app: BIOS updates, battery and fan settings, monitor firmware. The **Manufacturer apps** page recognizes the brand of your PC, monitor and graphics card, shows that brand's official app and checks whether it is installed. It also tells you when a monitor runs slower than it could.
+
+![Manufacturer apps page with sample data](docs/apps.png)
+
+Lehim does not install these apps itself. It opens Microsoft Store or the manufacturer's page.
+
+- **PC:** Lenovo, ASUS, MSI, HP, Dell, Acer, GIGABYTE
+- **Monitor:** Lenovo, Dell, LG, Samsung, ASUS, Acer, GIGABYTE, AOC, BenQ
+- **Graphics card:** NVIDIA, AMD, Intel
+
+The list is in [`assets/vendors.json`](assets/vendors.json). If your brand is missing, see [how to add it](CONTRIBUTING.md).
+
 ## Privacy
 
 Lehim collects no information about you. It connects to:
@@ -65,8 +79,8 @@ This is a young project. Scanning and installing one small driver from Windows U
 Known limits:
 
 - AMD and Intel graphics drivers are limited to the version on Windows Update. The manufacturer's page may have a newer one.
-- Some laptop hotkey software is only on the manufacturer's page. Lehim links to it.
-- It does not update the BIOS.
+- It does not update the BIOS or monitor firmware itself, it points you to the manufacturer's app.
+- Monitor and installed app detection is new and has not been tried on a real computer yet.
 
 ## Building from source
 

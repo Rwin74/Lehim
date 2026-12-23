@@ -48,6 +48,20 @@ Kuralların tamamı tek dosyada: [`src/Core/Policy.cs`](src/Core/Policy.cs).
 
 **Yedek** sayfası üreticilerin sürücülerini ve Lehim'in kendisini bir USB belleğe kopyalar. Windows'u yeniden kurduktan sonra bellekteki `Lehim.exe` dosyasını açın: eksikler internet olmadan yedekten tamamlanır, bağlantı gelince gerisi indirilir.
 
+## Üretici yazılımları
+
+Bazı işler yalnızca üreticinin kendi programıyla yapılır: BIOS güncellemesi, pil ve fan ayarları, monitörün donanım yazılımı. **Üretici yazılımları** sayfası bilgisayarınızın, monitörünüzün ve ekran kartınızın markasını tanır, o markanın resmi programını gösterir ve kurulu olup olmadığına bakar. Monitör desteklediğinden düşük bir hızda çalışıyorsa onu da söyler.
+
+![Üretici yazılımları sayfası, örnek verilerle](docs/yazilimlar.png)
+
+Lehim bu programları kendisi kurmaz, Microsoft Store'u ya da üreticinin sayfasını açar.
+
+- **Bilgisayar:** Lenovo, ASUS, MSI, HP, Dell, Acer, GIGABYTE
+- **Monitör:** Lenovo, Dell, LG, Samsung, ASUS, Acer, GIGABYTE, AOC, BenQ
+- **Ekran kartı:** NVIDIA, AMD, Intel
+
+Liste [`assets/vendors.json`](assets/vendors.json) dosyasında. Markanız yoksa [nasıl ekleneceği](CONTRIBUTING.md) yazıyor.
+
 ## Gizlilik
 
 Lehim hakkınızda bilgi toplamaz. Bağlandığı yerler:
@@ -65,8 +79,8 @@ Proje yeni. Tarama ve Windows Update'ten küçük bir sürücü kurulumu gerçek
 Bilinen sınırlar:
 
 - AMD ve Intel ekran sürücüleri Windows Update'teki sürümle sınırlıdır. Üreticinin sayfasındaki daha yeni olabilir.
-- Bazı dizüstü özel tuş yazılımları yalnızca üreticinin sayfasında bulunur. Lehim o sayfaya bağlantı verir.
-- BIOS güncellemesi yapmaz.
+- BIOS'u ve monitörün donanım yazılımını kendisi güncellemez, üreticinin programına yönlendirir.
+- Monitör ve kurulu program tanıma yeni eklendi, henüz gerçek bir bilgisayarda denenmedi.
 
 ## Kaynaktan derlemek
 

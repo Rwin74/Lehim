@@ -18,7 +18,7 @@ set "REPO=build\Repo.cs"
 %CSC% /target:exe /out:build\PackFonts.exe tools\PackFonts.cs || goto fail
 build\PackFonts.exe assets\fonts build\Lehim.g.resources || goto fail
 
-set "RES=/resource:src\UI\Theme.xaml,Theme.xaml /resource:src\UI\MainWindow.xaml,MainWindow.xaml /resource:build\Lehim.g.resources,Lehim.g.resources"
+set "RES=/resource:src\UI\Theme.xaml,Theme.xaml /resource:src\UI\MainWindow.xaml,MainWindow.xaml /resource:build\Lehim.g.resources,Lehim.g.resources /resource:assets\vendors.json,vendors.json"
 for %%f in (assets\lang\*.json) do set "RES=!RES! /resource:%%f,lang.%%~nxf"
 
 %CSC% /target:winexe /optimize+ /win32icon:assets\Lehim.ico /win32manifest:src\Lehim.manifest /out:build\Lehim.exe %RES% src\Program.cs %REPO% src\Core\*.cs src\UI\*.cs || goto fail

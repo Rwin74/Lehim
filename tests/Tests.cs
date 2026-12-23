@@ -212,6 +212,46 @@ namespace Lehim
             Eq("yabancı adres", ToolUpdate.Parse(j("v2.0.0", "https://ornek.com/lehim", false), "1.1.0", "a/lehim", out v, out u), false);
         }
 
+        /// <summary>Üretici listesi: adresler resmi ve güvenli mi, marka eşleşmesi doğru mu?</summary>
+        static void VendorRules(string root)
+        {
+            List<VendorApp> all = Vendors.Parse(File.ReadAllText(Path.Combine(root, "assets", "vendors.json")));
+            string[] official = { "hp.com", "dell.com", "acer.com", "gigabyte.com", "lg.com", "samsung.com", "asus.com", "aoc.com", "benq.com", "nvidia.com", "amd.com", "intel.com" };
+            foreach (VendorApp a in all)
+            {
+                Eq(a.name + ": tek adres", (a.store.Length > 0) != (a.url.Length > 0), true);
+                Eq(a.name + ": alanlar dolu", a.name.Length > 0 && a.text.Length > 0 && a.match.Length > 0 && a.apps.Length > 0 && (a.scope == "pc" || a.scope == "monitor" || a.scope == "gpu"), true);
+                if (a.InStore) Eq(a.name + ": Store kimliği", System.Text.RegularExpressions.Regex.IsMatch(a.store, "^[A-Z0-9]{12,14}$"), true);
+                else { Uri u = new Uri(a.url); Eq(a.name + ": resmi adres", u.Scheme == "https" && official.Any(o => u.Host == o || u.Host.EndsWith("." + o)), true); }
+                if (a.scope == "monitor") foreach (string c in a.match) Eq(a.name + ": kod tanınıyor", new MonitorInfo { Code = c }.Brand.Length > 0, true);
+            }
+            Func<string, string, string, string> pc = (maker, model, board) => string.Join("+", Vendors.ForPc(all, new Inventory { PcMaker = maker, PcModel = model, Board = board }).Select(a => a.name));
+            Eq("Lenovo", pc("LENOVO", "83LK", ""), "Lenovo Vantage");
+            Eq("HP iş", pc("HP", "HP EliteBook 840", ""), "HP Support Assistant");
+            Eq("HP oyun", pc("HP", "Victus by HP Gaming Laptop 16", ""), "HP Support Assistant+OMEN Gaming Hub");
+            Eq("MSI", pc("Micro-Star International Co., Ltd.", "Katana", ""), "MSI Center");
+            Eq("Alienware", pc("Alienware", "m16", ""), "Dell SupportAssist");
+            Eq("ASUS dizüstü", pc("ASUSTeK COMPUTER INC.", "ASUS TUF Gaming A15", ""), "MyASUS"); Eq("toplama, ASUS anakart", pc("", "", "ASUSTeK COMPUTER INC. PRIME B650"), "MyASUS"); Eq("Dell", pc("Dell Inc.", "XPS 15", ""), "Dell SupportAssist"); Eq("Acer", pc("Acer", "Nitro", ""), "AcerSense");
+            Eq("toplama anakart, kısa ad", pc("", "", "Gigabyte Technology Co., Ltd. B550M"), "GIGABYTE Control Center");
+            Eq("harf benzerliği yetmez", pc("Chp Systems", "X", ""), "");
+            Eq("bilinmeyen", pc("Casper", "Excalibur", ""), "");
+            Func<string, bool, string> mon = (code, inside) => string.Join("+", Vendors.ForMonitor(all, new MonitorInfo { Code = code, Internal = inside }).Select(a => a.name));
+            Eq("LG kodu", mon("GSM", false), "LG OnScreen Control"); Eq("eski ASUS kodu", mon("ACI", false), "ASUS DisplayWidget Center");
+            Eq("dizüstü ekranına program önerilmez", mon("LEN", true), ""); Eq("tanınmayan monitör", mon("XYZ", false), "");
+            Inventory v = new Inventory(); v.Devices.Add(FakePlatform.Dev("G", "GeForce", "Display", 0, "1", "NVIDIA", "a.inf", Old, "PCI\\VEN_10DE&DEV_28E0")); v.Devices.Add(FakePlatform.Dev("A", "Ağ", "Net", 0, "1", "Intel", "b.inf", Old, "PCI\\VEN_8086&DEV_1"));
+            Eq("yalnızca ekran kartına bakılır", string.Join("+", Vendors.ForGpu(all, v).Select(a => a.name)), "NVIDIA App");
+
+            VendorApp intel = all.First(a => a.name.StartsWith("Intel")), vantage = all.First(a => a.name == "Lenovo Vantage");
+            Dictionary<string, string> menu = new Dictionary<string, string> { { "Intel® Driver & Support Assistant", "i!App" }, { "LENOVO VANTAGE", "l!App" } };
+            Eq("kurulu, simgeli ad", intel.Installed(menu), "i!App"); Eq("kurulu, büyük harf", vantage.Installed(menu), "l!App"); Eq("kurulu değil", vantage.Installed(new Dictionary<string, string> { { "Not Defteri", "n" } }), "");
+
+            Eq("monitör kimliği iki kaynakta aynı", MonitorInfo.FromPath(@"\\?\DISPLAY#GSM5BBF#5&2c03a83e&0&UID4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}"), MonitorInfo.FromWmi(@"DISPLAY\GSM5BBF\5&2c03a83e&0&UID4357_0"));
+            Eq("bozuk yol", MonitorInfo.FromPath("") + MonitorInfo.FromPath(null) + MonitorInfo.FromPath("DISPLAY"), "");
+            Eq("adı markayı içeriyor", new MonitorInfo { Code = "GSM", Name = "LG ULTRAGEAR" }.Title, "LG ULTRAGEAR"); Eq("marka eklenir", new MonitorInfo { Code = "DEL", Name = "S2721DGF" }.Title, "Dell S2721DGF");
+            Eq("adsız", new MonitorInfo { Code = "SAM" }.Title, "Samsung monitör"); Eq("dahili", new MonitorInfo { Code = "BOE", Name = "NE156", Internal = true }.Title, "Dahili ekran");
+            Eq("daha hızlı olabilir", new MonitorInfo { Hz = 60, MaxHz = 144 }.CanGoFaster, true); Eq("yuvarlama farkı", new MonitorInfo { Hz = 143, MaxHz = 144 }.CanGoFaster, false); Eq("hız bilinmiyor", new MonitorInfo { Hz = 1, MaxHz = 60 }.CanGoFaster, false);
+        }
+
         /// <summary>Kaynakta geçen her metnin her dil dosyasında karşılığı var mı, yer tutucular aynı mı?</summary>
         static void Translations(string root)
         {
@@ -226,6 +266,7 @@ namespace Lehim
                 foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(t, "StepNames = \\{([^}]+)\\}")) foreach (System.Text.RegularExpressions.Match n in System.Text.RegularExpressions.Regex.Matches(m.Groups[1].Value, "\"([^\"]+)\"")) keys.Add(n.Groups[1].Value);
                 foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(t, "line\\(\"([^\"]+)\"")) keys.Add(m.Groups[1].Value);
             }
+            foreach (VendorApp a in Vendors.Parse(File.ReadAllText(Path.Combine(root, "assets", "vendors.json")))) keys.Add(a.text);
             Eq("çevrilecek metin bulundu", keys.Count > 200, true);
             Func<string, string> slots = x => string.Join(",", System.Text.RegularExpressions.Regex.Matches(x, @"\{\d\}").Cast<System.Text.RegularExpressions.Match>().Select(m => m.Value).Distinct().OrderBy(m => m));
             foreach (string f in Directory.GetFiles(Path.Combine(root, "assets", "lang"), "*.json"))
@@ -243,7 +284,7 @@ namespace Lehim
             Console.OutputEncoding = System.Text.Encoding.UTF8;
             // Harf kuralı en zor dilde sınanır: Türkçede I ile i ayrı harftir.
             Thread.CurrentThread.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
-            try { Rules(); NvidiaRules(); Flows(); Privacy(); ToolVersion(); if (args.Length > 0) Translations(args[0]); } catch (Exception x) { _bad++; Console.WriteLine(x); }
+            try { Rules(); NvidiaRules(); Flows(); Privacy(); ToolVersion(); if (args.Length > 0) { VendorRules(args[0]); Translations(args[0]); } } catch (Exception x) { _bad++; Console.WriteLine(x); }
             Console.WriteLine(_ok + " geçti, " + _bad + " hata"); return _bad;
         }
     }

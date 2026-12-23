@@ -28,5 +28,8 @@ namespace Lehim
         /// <summary>Yedekteki sürücüler: INF yolu ve desteklediği donanım kimlikleri.</summary>
         Dictionary<string, HashSet<string>> ReadBackup(string folder);
         void Wait(int milliseconds);
+        List<MonitorInfo> ReadMonitors(bool laptop);
+        /// <summary>Başlat menüsündeki programlar: görünen ad ve açma adresi.</summary>
+        Dictionary<string, string> ReadStartMenu();
     }
 }
