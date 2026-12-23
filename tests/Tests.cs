@@ -164,6 +164,14 @@ namespace Lehim
             p = Pc(out st); p.SearchFails = new UserError("kapalı", "wuauserv"); e = new Engine(p, st); e.ReadHardware(); e.SearchDrivers();
             Eq("arama hatası saklanır", e.SearchError.FixAction, "wuauserv"); Eq("hatalı arama başarı sayılmaz", e.SearchDue, true);
 
+            Eq("kişisel PC, sürücüler dışarıda: aranır", Policy.SearchBlock(false, false, true, false), ""); Eq("kişisel PC, internet yasağı sunucusuz etkisiz", Policy.SearchBlock(false, false, false, true), "");
+            Eq("kurum, sürücüler dışarıda: durur", Policy.SearchBlock(true, false, true, false), "kurum"); Eq("kurum, internet yasağı: durur", Policy.SearchBlock(true, false, false, true), "kurum");
+            Eq("kurum, kısıt yok: aranır", Policy.SearchBlock(true, false, false, false), ""); Eq("kendi sunucusu: durur", Policy.SearchBlock(false, true, false, false), "sunucu");
+            p = Pc(out st); p.Excluded = true; e = new Engine(p, st); e.ReadHardware(); e.SearchDrivers(); Eq("ayar açık ama sonuç geldi", e.SearchError == null && !e.ResultsInDoubt && e.Candidates.Count > 0, true);
+            p.Hidden = p.Updates; p.Updates = new List<Candidate>(); e.SearchDrivers(); Eq("ayar açık, katalog boş: güncel denmez", e.ResultsInDoubt, true); Eq("ayara kendiliğinden dokunulmaz", p.Calls.Contains("ayar"), false);
+            Eq("ayar kalkınca bulunur", p.AllowDrivers(), true); e.SearchDrivers(); Eq("kuşku kalkar", !e.ResultsInDoubt && e.Candidates.Count > 0, true);
+            p.Updates = new List<Candidate>(); e.SearchDrivers(); Eq("ayar yok, katalog boş: güncel", e.ResultsInDoubt, false);
+
             p = Pc(out st); p.RestoreOk = false; e = new Engine(p, st); e.ReadHardware(); e.SearchDrivers(); r = e.Run(false, null, CancellationToken.None); Eq("nokta olmasa da sürer", r.Installed.Count, 3);
             CancellationTokenSource cts = new CancellationTokenSource(); p = Pc(out st); e = new Engine(p, st); e.ReadHardware(); e.SearchDrivers();
             r = e.Run(false, g => { if (g.Step == Step.Install) cts.Cancel(); }, cts.Token); Eq("durdur: eldeki biter, gerisi kurulmaz", r.Installed.Count + "/" + r.Cancelled, "1/True");

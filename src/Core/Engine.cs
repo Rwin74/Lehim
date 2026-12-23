@@ -37,6 +37,8 @@ namespace Lehim
         public List<Candidate> Candidates = new List<Candidate>();
         /// <summary>Katalog araması başarısızsa nedeni. Boşsa arama tamamlandı.</summary>
         public UserError SearchError;
+        /// <summary>Katalog boş döndü ama Windows'ta sürücüleri dışarıda bırakan ayar açık: "güncel" denemez.</summary>
+        public bool ResultsInDoubt;
         public bool Offline;
         public DateTime? LastScan;
 
@@ -57,10 +59,10 @@ namespace Lehim
 
         public void SearchDrivers()
         {
-            SearchError = null; Offline = false; Candidates = new List<Candidate>();
+            SearchError = null; Offline = false; ResultsInDoubt = false; Candidates = new List<Candidate>();
             if (!_p.HasInternet()) { Offline = true; return; }
             List<Candidate> found = new List<Candidate>();
-            try { found.AddRange(_p.SearchWindowsUpdate()); }
+            try { found.AddRange(_p.SearchWindowsUpdate()); ResultsInDoubt = found.Count == 0 && _p.DriversExcluded(); }
             catch (UserError x) { SearchError = x; _s.Log("Arama hatası: " + x.Message); }
 
             foreach (Device gpu in Inventory.Devices.Where(d => d.IsNvidiaGpu && d.ClassName.Equals("Display", StringComparison.OrdinalIgnoreCase)).ToList())

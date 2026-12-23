@@ -42,6 +42,10 @@ namespace Lehim
         public bool HasInternet() { return Internet; }
         public string PowerWarning() { return Power; }
         public List<Candidate> SearchWindowsUpdate() { Thread.Sleep(Speed * 4); if (SearchFails != null) throw SearchFails; return Updates.ToList(); }
+        public bool Excluded, ExcludedStays;
+        public bool DriversExcluded() { return Excluded; }
+        public bool AllowDrivers() { Calls.Add("ayar"); Thread.Sleep(Speed / 2); if (!ExcludedStays) { Excluded = false; Updates = Hidden; } return !Excluded; }
+        public List<Candidate> Hidden = new List<Candidate>();
         public List<NvidiaRelease> SearchNvidia(string g, bool l, bool w) { return Nvidia; }
         public void Download(Candidate c, Action<double> p) { Calls.Add("indir " + c.Key); for (int i = 0; i <= 10; i++) { p(i / 10.0); Thread.Sleep(Speed / 10); } }
         public InstallResult Install(Candidate c)

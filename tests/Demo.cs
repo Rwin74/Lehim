@@ -57,6 +57,7 @@ namespace Lehim
                 }
                 if (kind == "cevrimdisi") p.Internet = false;
             }
+            if (kind == "ayar") { p.Excluded = true; p.Hidden = p.Updates; p.Updates = new List<Candidate>(); p.Nvidia.Clear(); foreach (Device x in p.Devices) x.ProblemCode = 0; }
             return p;
         }
     }

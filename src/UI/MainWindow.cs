@@ -156,7 +156,7 @@ namespace Lehim
                 Anim.FadeIn(F<TextBlock>("PcAdi"), 300, 0, 0); Anim.FadeIn(F<TextBlock>("PcOs"), 300, 80, 0);
                 _board.SetModules(_e.Inventory.MemoryModules);
                 LightBoard(150);
-                if (_page == "sYazilim") ShowSoftware();
+                if (_page == "sYazilim") ShowSoftware(); else if (_page == "sDonanim") ShowDevices(true);
                 _mode = Mode.Searching;
                 Head(L.F("{0} aygıt okundu, sürücüler aranıyor", _e.Inventory.Devices.Count), L.T("Microsoft ve NVIDIA'nın resmi kataloglarına soruluyor. İlk arama birkaç dakika sürebilir."));
                 await Task.Run(() => { _e.SearchDrivers(); ToolUpdate.Check(_e.Store); });
@@ -164,6 +164,7 @@ namespace Lehim
                 _board.SetBusy(false, false);
                 LightBoard(40);
                 ShowOverview();
+                if (_page == "sGuncel") ShowCandidates();
             }
             catch (Exception x)
             {
@@ -251,6 +252,7 @@ namespace Lehim
             else if (parts.Count > 0) Head(string.Join(", ", parts), sub);
             else if (_e.Offline) Head(L.T("Aygıtlar çalışıyor, internet yok"), sub + " " + L.T("Güncelleme aramak için bağlanın."));
             else if (_e.SearchError != null) Head(L.T("Aygıtlar çalışıyor, güncelleme aranamadı"), sub);
+            else if (_e.ResultsInDoubt) Head(L.T("Aygıtlar çalışıyor, sonuç eksik olabilir"), sub);
             else Head(L.T("Bütün aygıtlar çalışıyor, sürücüler güncel"), sub);
 
             if (restart) Actions(L.T("Yeniden başlat"), Restart, L.T("Yeniden tara"), Scan);
@@ -277,6 +279,8 @@ namespace Lehim
                 bool wu = _e.SearchError.FixAction == "wuauserv";
                 Row(l, "Hata", L.T("Sürücü kataloğuna ulaşılamadı"), _e.SearchError.Message, null, wu ? Btn(L.T("Hizmeti aç"), "Ikinci", FixWindowsUpdate) : null);
             }
+            if (_e.ResultsInDoubt)
+                Row(l, "Altin", L.T("Windows'ta sürücü güncellemesi kapatılmış"), L.T("Microsoft'un kataloğu boş döndü, nedeni bu ayar olabilir. Kaldırırsanız Windows da sürücüleri kendiliğinden güncellemeye başlar."), null, Btn(L.T("Ayarı kaldır ve tara"), "Ikinci", AllowDrivers));
             foreach (DiskInfo d in v.Disks.Where(x => x.Health > 0))
                 Row(l, "Hata", L.F(d.Health == 2 ? L.T("{0} arızalı görünüyor") : L.T("{0} sağlık uyarısı veriyor"), d.Name), L.T("Bu sürücüyle çözülmez. Önemli dosyalarınızı hemen yedekleyin."), null, null);
             foreach (Device d in bad)
@@ -321,6 +325,12 @@ namespace Lehim
             Strip(L.T("Windows Update hizmeti açılıyor."));
             bool ok = await Task.Run(() => Setup.EnableWindowsUpdate());
             if (ok) Scan(); else Strip(L.T("Hizmet açılamadı. Bir ilke ya da başka bir program kapatmış olabilir."));
+        }
+        async void AllowDrivers()
+        {
+            if (_mode != Mode.Idle) return;
+            bool ok = await Task.Run(() => _e.Platform.AllowDrivers());
+            if (ok) Scan(); else Strip(L.T("Ayar kaldırılamadı. Başka bir program ya da grup ilkesi koruyor olabilir."));
         }
         void Restart() { Proc.Run(Proc.System32("shutdown.exe"), "/r /t 3", 10000); Close(); }
 
@@ -536,6 +546,7 @@ namespace Lehim
             else if (_mode == Mode.Running) sum = L.T("Kurulum sürüyor.");
             else if (_e.Offline) sum = L.T("İnternet yok, resmi kataloglara bakılamadı.");
             else if (_e.SearchError != null) sum = _e.SearchError.Message;
+            else if (_e.ResultsInDoubt && _e.Candidates.Count == 0) sum = L.T("Microsoft'un kataloğu boş döndü. Windows'ta sürücü güncellemesi kapatılmış, ayrıntısı Genel bakış sayfasında.");
             else if (_e.Candidates.Count == 0) sum = L.T("Resmi kataloglarda bu bilgisayar için yeni sürücü yok.");
             else sum = L.T("Sürümler Microsoft ve NVIDIA'nın kataloglarından geldiği gibi yazılır. Kurarken üreticilerin lisans koşullarını kabul etmiş olursunuz.");
             F<TextBlock>("GuncelOzet").Text = sum;

@@ -1,5 +1,10 @@
 # Değişiklikler / Changelog
 
+## 1.2.1
+
+- Düzeltme: Windows'un sürücü güncellemesi kapatılmış kişisel bilgisayarda Lehim hiç arama yapmıyordu. Artık yalnızca bir kurumun yönettiği bilgisayarda durur. / Fixed: Lehim refused to search on personal computers where Windows driver updates were turned off. It now stops only on computers managed by an organization.
+- Düzeltme: tarama sürerken açılan Sürücüler ve Donanım sayfaları tarama bitince yenileniyor. / Fixed: the Drivers and Hardware pages now refresh when a scan finishes.
+
 ## 1.2.0
 
 - Üretici yazılımları sayfası: bilgisayarın, monitörün ve ekran kartının markasını tanır, o markanın resmi programını gösterir, kurulu mu bakar. / Manufacturer apps page: recognizes the brand of the PC, monitor and graphics card, shows that brand's official app and whether it is installed.

@@ -38,7 +38,8 @@ Program henüz dijital imzalı değil. Windows "bilgisayarınızı korudu" derse
 | Çalışan disk denetleyicisi | Listeler, siz işaretlemeden kurmaz |
 | Başka üreticinin sürücüsü | Listeler, siz işaretlemeden kurmaz |
 | Daha önce geri alınmış ya da iki kez kurulamamış | Bir daha kendiliğinden seçmez |
-| Güncellemeleri kurumun ya da bir ilkenin yönettiği PC | Arama yapmaz, ilkenin etrafından dolaşmaz |
+| Güncellemelerini bir kurumun yönettiği PC | Arama yapmaz, kurumun ilkesinin etrafından dolaşmaz |
+| Windows'un sürücü güncellemesi kapatılmış kişisel PC | Arar, ayara siz istemeden dokunmaz |
 
 ![Sürücüler sayfası: her satırda sürüm, kaynak, tarih ve seçilme nedeni yazar](docs/suruculer.png)
 

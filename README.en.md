@@ -38,7 +38,8 @@ The program is not digitally signed yet. If Windows says it "protected your PC",
 | Disk controller that is working | Lists it, never installs unless you tick it |
 | Driver from a different manufacturer | Lists it, never installs unless you tick it |
 | Rolled back before, or failed twice | Never selects it automatically again |
-| PC whose updates are managed by an organization or policy | Does not search, and does not work around the policy |
+| PC whose updates are managed by an organization | Does not search, and does not work around the policy |
+| Personal PC with Windows driver updates turned off | Searches, and leaves the setting alone unless you ask |
 
 ![Drivers page: every row shows the version, source, date and the reason it was chosen](docs/drivers.png)
 

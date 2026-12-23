@@ -125,7 +125,6 @@
   "Windows aygıt listesini vermedi. Bilgisayarı yeniden başlatıp tekrar deneyin.": "Windows did not return the device list. Restart the computer and try again.",
   "Pil yüzde {0}. Kurulum yarıda kalmasın diye önce şarj aletini takın.": "Battery at {0} percent. Plug in the charger first so the install is not interrupted.",
   "Bu bilgisayarın güncellemelerini kurumunuz yönetiyor. Lehim onların sunucusunu atlamaz, sürücüler için bilgi işlem birimine başvurun.": "Your organization manages updates on this computer. Lehim will not bypass their server. Contact your IT department for drivers.",
-  "Windows Update'ten sürücü alınması bu bilgisayarda bir ilkeyle kapatılmış. İlkeyi siz koyduysanız kaldırıp yeniden tarayın.": "Getting drivers from Windows Update is turned off by a policy on this computer. If you set that policy, remove it and scan again.",
   "Windows Update hizmeti kapalı, bu yüzden Microsoft'un sürücü kataloğuna ulaşılamıyor.": "The Windows Update service is off, so Microsoft's driver catalog cannot be reached.",
   "Windows Update sunucusuna ulaşılamadı. İnternet bağlantısını, tarih ve saati denetleyip yeniden deneyin.": "The Windows Update server could not be reached. Check your internet connection, date and time, then try again.",
   "Windows şu an başka bir güncelleme kuruyor. Bitince yeniden deneyin.": "Windows is installing another update right now. Try again when it finishes.",
@@ -396,5 +395,12 @@
   "Kurulu": "Installed",
   "Dahili ekran": "Built-in display",
   "{0} monitör": "{0} monitor",
-  "Monitör": "Monitor"
+  "Monitör": "Monitor",
+  "Kurumunuz bu bilgisayarda Windows Update'ten sürücü alınmasını kapatmış. Sürücüler için bilgi işlem birimine başvurun.": "Your organization has turned off getting drivers from Windows Update on this computer. Contact your IT department about drivers.",
+  "Aygıtlar çalışıyor, sonuç eksik olabilir": "Devices are working, results may be incomplete",
+  "Windows'ta sürücü güncellemesi kapatılmış": "Driver updates are turned off in Windows",
+  "Microsoft'un kataloğu boş döndü, nedeni bu ayar olabilir. Kaldırırsanız Windows da sürücüleri kendiliğinden güncellemeye başlar.": "Microsoft's catalog came back empty, possibly because of this setting. If you remove it, Windows will also start updating drivers on its own.",
+  "Ayarı kaldır ve tara": "Remove setting and scan",
+  "Microsoft'un kataloğu boş döndü. Windows'ta sürücü güncellemesi kapatılmış, ayrıntısı Genel bakış sayfasında.": "Microsoft's catalog came back empty. Driver updates are turned off in Windows, see the Overview page.",
+  "Ayar kaldırılamadı. Başka bir program ya da grup ilkesi koruyor olabilir.": "The setting could not be removed. Another program or a group policy may be protecting it."
 }

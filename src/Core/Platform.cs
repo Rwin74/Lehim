@@ -12,6 +12,10 @@ namespace Lehim
         /// <summary>Pil düşükse uyarı metni, sorun yoksa boş döner.</summary>
         string PowerWarning();
         List<Candidate> SearchWindowsUpdate();
+        /// <summary>Kişisel bilgisayarda "sürücüleri Windows güncellemelerine katma" ayarı açık mı?</summary>
+        bool DriversExcluded();
+        /// <summary>O ayarı kaldırır. Yalnızca kullanıcı düğmeye basınca çağrılır.</summary>
+        bool AllowDrivers();
         List<NvidiaRelease> SearchNvidia(string gpuName, bool laptop, bool windows11);
         void Download(Candidate c, Action<double> progress);
         InstallResult Install(Candidate c);

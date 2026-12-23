@@ -11,8 +11,8 @@ using System.Windows;
 [assembly: AssemblyTitle("Lehim")]
 [assembly: AssemblyDescription("Driver and hardware care for Windows")]
 [assembly: AssemblyProduct("Lehim")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.2.1.0")]
+[assembly: AssemblyFileVersion("1.2.1.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.7.2", FrameworkDisplayName = ".NET Framework 4.7.2")]
 
 namespace Lehim

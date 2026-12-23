@@ -447,17 +447,51 @@ namespace Lehim
             return "searcher ready, history " + Com.Call(searcher, "GetTotalHistoryCount") + " entries";
         }
 
-        /// <summary>
-        /// Güncellemeleri bir kurum ya da ilke yönetiyorsa Lehim bunun etrafından dolaşmaz.
-        /// Kendi güncelleme sunucusu olan ya da sürücüleri ilkeyle kapatılmış bilgisayarda arama yapılmaz.
-        /// </summary>
-        static void RespectPolicy()
+        const string WuPolicy = @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", ExcludeDrivers = "ExcludeWUDriversInQualityUpdate";
+
+        /// <summary>Güncellemeleri bir kurum yönetiyorsa Lehim bunun etrafından dolaşmaz.</summary>
+        void RespectPolicy()
         {
-            const string wu = @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate";
-            if (PolicyValue(wu + @"\AU", "UseWUServer") == 1)
-                throw new UserError(L.T("Bu bilgisayarın güncellemelerini kurumunuz yönetiyor. Lehim onların sunucusunu atlamaz, sürücüler için bilgi işlem birimine başvurun."));
-            if (PolicyValue(wu, "ExcludeWUDriversInQualityUpdate") == 1 || PolicyValue(wu, "DoNotConnectToWindowsUpdateInternetLocations") == 1)
-                throw new UserError(L.T("Windows Update'ten sürücü alınması bu bilgisayarda bir ilkeyle kapatılmış. İlkeyi siz koyduysanız kaldırıp yeniden tarayın."));
+            bool managed = Managed(), server = PolicyValue(WuPolicy + @"\AU", "UseWUServer") == 1, exclude = PolicyValue(WuPolicy, ExcludeDrivers) == 1;
+            bool forbidden = PolicyValue(WuPolicy, "DoNotConnectToWindowsUpdateInternetLocations") == 1;
+            if (managed || server || exclude || forbidden) Log("Güncelleme ayarları: kurum " + managed + ", kendi sunucusu " + server + ", sürücüler dışarıda " + exclude + ", internet yasak " + forbidden);
+            string block = Policy.SearchBlock(managed, server, exclude, forbidden);
+            if (block == "sunucu") throw new UserError(L.T("Bu bilgisayarın güncellemelerini kurumunuz yönetiyor. Lehim onların sunucusunu atlamaz, sürücüler için bilgi işlem birimine başvurun."));
+            if (block == "kurum") throw new UserError(L.T("Kurumunuz bu bilgisayarda Windows Update'ten sürücü alınmasını kapatmış. Sürücüler için bilgi işlem birimine başvurun."));
+        }
+        public bool DriversExcluded() { return !Managed() && PolicyValue(WuPolicy, ExcludeDrivers) == 1; }
+        public bool AllowDrivers()
+        {
+            if (Managed()) return false;
+            try
+            {
+                using (RegistryKey root = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
+                using (RegistryKey k = root.OpenSubKey(WuPolicy, true)) if (k != null) k.DeleteValue(ExcludeDrivers, false);
+                Log("Kullanıcı kaldırdı: " + ExcludeDrivers);
+            }
+            catch (Exception x) { Log("Ayar kaldırılamadı: " + x.Message); }
+            return PolicyValue(WuPolicy, ExcludeDrivers) != 1;
+        }
+
+        [DllImport("netapi32.dll", CharSet = CharSet.Unicode)] static extern int NetGetJoinInformation(string server, out IntPtr name, out int status);
+        [DllImport("netapi32.dll")] static extern int NetApiBufferFree(IntPtr buffer);
+        [DllImport("netapi32.dll", CharSet = CharSet.Unicode)] static extern int NetGetAadJoinInformation(string tenant, out IntPtr info);
+        [DllImport("netapi32.dll")] static extern void NetFreeAadJoinInformation(IntPtr info);
+        [DllImport("mdmregistration.dll", CharSet = CharSet.Unicode)] static extern int IsDeviceRegisteredWithManagement(out bool registered, uint length, StringBuilder user);
+
+        bool? _managed;
+        /// <summary>
+        /// Bilgisayar bir kurumun mu: etki alanına ya da kurumun bulut dizinine (Entra ID) katılmış veya uzaktan yönetime kaydedilmiş.
+        /// Kişisel bilgisayara eklenen iş ya da okul hesabı tek başına yetmez.
+        /// </summary>
+        bool Managed()
+        {
+            if (_managed.HasValue) return _managed.Value;
+            bool yes = false;
+            Part("etki alanı", delegate { IntPtr name; int status; if (NetGetJoinInformation(null, out name, out status) == 0) { NetApiBufferFree(name); yes |= status == 3; } });
+            Part("bulut dizini", delegate { IntPtr info; if (NetGetAadJoinInformation(null, out info) == 0 && info != IntPtr.Zero) { yes |= Marshal.ReadInt32(info) == 1; NetFreeAadJoinInformation(info); } });
+            Part("uzaktan yönetim", delegate { bool on; if (IsDeviceRegisteredWithManagement(out on, 512, new StringBuilder(512)) == 0) yes |= on; });
+            _managed = yes; return yes;
         }
         static int PolicyValue(string path, string name)
         {

@@ -13,6 +13,17 @@ namespace Lehim
     /// </summary>
     public static class Policy
     {
+        /// <summary>
+        /// Windows Update'te arama yapılmasına engel var mı: "" yok, "sunucu" kurumun kendi güncelleme sunucusu, "kurum" kurumun ilkesi.
+        /// "Sürücüleri Windows güncellemelerine katma" ayarı Windows'un kendi otomatik güncellemesi içindir. Kişisel bilgisayarda
+        /// kullanıcının elle başlattığı aramayı durdurmaz; bilgisayarı bir kurum yönetiyorsa kurumun kararı sayılır.
+        /// </summary>
+        public static string SearchBlock(bool managed, bool ownServer, bool driversExcluded, bool internetForbidden)
+        {
+            if (ownServer) return "sunucu";
+            return managed && (driversExcluded || internetForbidden) ? "kurum" : "";
+        }
+
         public static readonly Regex VersionPattern = new Regex(@"(?<![\d.])(\d{1,5}(?:\.\d{1,5}){2,3})(?![\d.])");
 
         public static string VersionFromTitle(string title)
